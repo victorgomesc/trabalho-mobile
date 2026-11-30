@@ -9,13 +9,13 @@ import PortfolioChart from '../components/home/PortfolioChart';
 import PositionList from '../components/home/PositionList';
 import RecentTransactions from '../components/home/RecentTransactions';
 import useHome from '../hooks/useHome';
-import { summarizePortfolio } from '../utils/portfolio';
+import { buildHomeSummary } from '../utils/homeAdapter';
 import { colors } from '../theme/theme';
 
-export default function HomeScreen({ onNavigate, showBottomNavigation = true }) {
-  const { data, loading, refreshing, error, reload, refresh } = useHome();
+export default function HomeScreen({ token, onSessionExpired, onNavigate, showBottomNavigation = true }) {
+  const { data, loading, refreshing, error, reload, refresh } = useHome(token, onSessionExpired);
   const scroll = useRef(null);
-  const summary = useMemo(() => summarizePortfolio(data?.positions ?? []), [data]);
+  const summary = useMemo(() => buildHomeSummary(data), [data]);
   const firstName = data?.user?.name?.trim().split(/\s+/)[0];
   function navigate(route) {
     if (route === 'Home') scroll.current?.scrollTo({ y: 0, animated: true });

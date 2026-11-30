@@ -1,7 +1,14 @@
-import { demoHome } from '../data/demoHome';
+import { api, authConfig } from './api';
+import { getProfile } from './authService';
+import { adaptHome } from '../utils/homeAdapter';
 
-// Substituir somente este adaptador quando os contratos reais forem conhecidos.
-// getHomeData deve devolver { user: { name }, balance, positions, transactions }.
-export async function getHomeData() {
-  return demoHome;
+export async function getHomeData(token) {
+  const config = authConfig(token);
+  const [user, portfolio, positions, assets] = await Promise.all([
+    getProfile(token),
+    api.get('/portfolio', config),
+    api.get('/positions', config),
+    api.get('/assets'),
+  ]);
+  return adaptHome(user, portfolio.data, positions.data, assets.data);
 }
