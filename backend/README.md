@@ -120,6 +120,7 @@ JWT_EXPIRES_IN="1d"
 | `DATABASE_URL` | ✅ Sim | — | String de conexão do PostgreSQL |
 | `JWT_SECRET` | ✅ Sim | — | Segredo do JWT (**mín. 32 caracteres**) |
 | `JWT_EXPIRES_IN` | Não | `1d` | Tempo de expiração do token (`1d`, `12h`, `60s`...) |
+| `WEB_ORIGINS` | Para web em produção | `http://localhost:8081` em desenvolvimento | Origens web exatas separadas por vírgula, sem barra final |
 
 > ⚠️ Se o `JWT_SECRET` tiver menos de 32 caracteres ou a `DATABASE_URL` estiver vazia, a API **nem inicia** e mostra o erro no terminal (validação com Zod em `src/config/env.ts`).
 
@@ -377,7 +378,11 @@ Invoke-RestMethod http://localhost:3333/api/health
 3. Adicione as requests:
    - `GET {{baseUrl}}/api/` → sem headers, sem body
    - `GET {{baseUrl}}/api/health` → sem headers, sem body
-4. (Futuro) Para rotas protegidas: faça login, copie o `token` e use header `Authorization: Bearer <token>`
+4. Para rotas protegidas no mobile ou no Postman, faça login em `POST /api/auth/login` e envie o JWT em `Authorization: Bearer <token>`. Envie o mesmo header em `POST /api/auth/logout` para revogar a sessão.
+
+O frontend web usa um cookie `HttpOnly` com expiração igual à do JWT. Em desenvolvimento, use o mesmo hostname para o Expo e a API (por exemplo, `localhost` nos dois). Em produção, sirva ambos por HTTPS no mesmo site, como `app.exemplo.com` e `api.exemplo.com`, e configure `WEB_ORIGINS` com a origem do frontend.
+
+Antes de iniciar a API com esta versão, aplique a migration e gere o cliente Prisma. Em `backend`, execute `npx prisma migrate deploy`, `npx prisma generate` e `npm test`.
 
 ### ❌ Respostas de erro padrão
 

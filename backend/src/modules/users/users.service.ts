@@ -1,4 +1,5 @@
 import { prisma } from "../../config/database";
+import { AppError } from "../../shared/errors/AppError";
 
 export class UsersService {
   async getProfile(userId: string) {
@@ -16,7 +17,7 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new Error("Usuário não encontrado");
+      throw new AppError("Sessão inválida", 401);
     }
 
     return user;

@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
-import jwt, { SignOptions } from "jsonwebtoken";
 
 import { prisma } from "../../config/database";
-import { env } from "../../config/env";
+import { AppError } from "../../shared/errors/AppError";
+import { issueSession } from "./session";
 
 import {
   LoginInput,
@@ -52,7 +52,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error("E-mail ou senha inválidos");
+      throw new AppError("E-mail ou senha inválidos", 401);
     }
 
     const passwordMatches = await bcrypt.compare(
@@ -61,23 +61,11 @@ export class AuthService {
     );
 
     if (!passwordMatches) {
-      throw new Error("E-mail ou senha inválidos");
+      throw new AppError("E-mail ou senha inválidos", 401);
     }
 
-    const expiresIn =
-      env.JWT_EXPIRES_IN as SignOptions["expiresIn"];
-
-    const token = jwt.sign(
-      {},
-      env.JWT_SECRET,
-      {
-        subject: user.id,
-        expiresIn,
-      },
-    );
-
     return {
-      token,
+      ...issueSession(user.id),
       user: {
         id: user.id,
         name: user.name,

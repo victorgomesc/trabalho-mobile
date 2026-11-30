@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+# GIT
+.env
+
 # Expo
 .expo/
 dist/
