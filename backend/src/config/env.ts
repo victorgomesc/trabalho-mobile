@@ -15,6 +15,7 @@ const envSchema = z.object({
     .min(32, "JWT_SECRET precisa ter pelo menos 32 caracteres"),
 
   JWT_EXPIRES_IN: z.string().default("1d"),
+  WEB_ORIGINS: z.string().optional(),
 });
 
 const result = envSchema.safeParse(process.env);

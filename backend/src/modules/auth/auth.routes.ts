@@ -30,3 +30,5 @@ authRoutes.post(
   }),
   authController.login.bind(authController),
 );
+
+authRoutes.post("/logout", authController.logout.bind(authController));

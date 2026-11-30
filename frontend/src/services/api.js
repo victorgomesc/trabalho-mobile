@@ -1,4 +1,7 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
+
+export const usesCookieSession = Platform.OS === 'web';
 
 const baseURL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
 export const api = axios.create({ baseURL, timeout: 15000, headers: { Accept: 'application/json' } });
@@ -7,8 +10,10 @@ api.interceptors.request.use(config => {
   return config;
 });
 
+/** @param {string | null} [token] */
 export function authConfig(token) {
-  return { headers: { Authorization: `Bearer ${token}` } };
+  if (usesCookieSession) return { withCredentials: true };
+  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 }
 
 export function apiErrorMessage(error, fallback = 'Não foi possível concluir a operação.') {

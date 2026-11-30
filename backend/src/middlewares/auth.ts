@@ -1,59 +1,26 @@
-import { RequestHandler } from "express";
-import jwt from "jsonwebtoken";
+import type { RequestHandler } from "express";
 
-import { env } from "../config/env";
+import {
+  isSessionRevoked,
+  readSessionToken,
+  sessionCookie,
+  sessionCookieOptions,
+  verifySession,
+} from "../modules/auth/session";
+import { AppError } from "../shared/errors/AppError";
 
-export const auth: RequestHandler<
-  any,
-  any,
-  any,
-  any
-> = (request, response, next): void => {
-  const authorization = request.headers.authorization;
+export const auth: RequestHandler<any, any, any, any> = async (request, response, next) => {
+  response.set("Cache-Control", "no-store");
+  const token = readSessionToken(request);
+  const session = verifySession(token);
 
-  if (!authorization) {
-    response.status(401).json({
-      error: "Token de autenticação não informado",
-    });
-
-    return;
-  }
-
-  const [type, token] = authorization.split(" ");
-
-  if (type !== "Bearer" || !token) {
-    response.status(401).json({
-      error: "Token de autenticação inválido",
-    });
-
-    return;
-  }
-
-  try {
-    const decoded = jwt.verify(
-      token,
-      env.JWT_SECRET,
-    );
-
-    if (
-      typeof decoded === "string" ||
-      !decoded.sub
-    ) {
-      response.status(401).json({
-        error: "Token de autenticação inválido",
-      });
-
-      return;
+  if (!session || await isSessionRevoked(session.tokenHash)) {
+    if (token && request.get("Authorization") === undefined) {
+      response.clearCookie(sessionCookie, sessionCookieOptions);
     }
-
-    request.user = {
-      id: decoded.sub,
-    };
-
-    next();
-  } catch {
-    response.status(401).json({
-      error: "Token de autenticação inválido ou expirado",
-    });
+    throw new AppError("Sessão inválida ou expirada", 401);
   }
+
+  request.user = { id: session.userId };
+  next();
 };
