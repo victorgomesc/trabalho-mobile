@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
+import AssetsScreen from '../screens/AssetsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import { login, register, getProfile, logoutOnServer } from '../services/authService';
@@ -15,6 +16,7 @@ export default function AppNavigator() {
   const [startError, setStartError] = useState(null);
   const [sessionNotice, setSessionNotice] = useState(null);
   const [authScreen, setAuthScreen] = useState('login');
+  const [activeScreen, setActiveScreen] = useState('Home');
   const [retryLogout, setRetryLogout] = useState(null);
   const attempt = useRef(0);
   const ending = useRef(false);
@@ -52,6 +54,7 @@ export default function AppNavigator() {
       }
     }
     setSessionNotice(null);
+    setActiveScreen('Home');
     setSession(result);
   }
   async function handleRegister(details) {
@@ -93,8 +96,8 @@ export default function AppNavigator() {
   const onSessionExpired = useCallback(() => { void logout({ expired: true }); }, [logout]);
   function handleNavigate(route) {
     if (route === 'Logout') { void logout({ token: session?.token }); return; }
-    if (route === 'Home') return;
-    Alert.alert(route === 'Assets' ? 'Ativos' : 'Carteira', 'Esta tela será integrada quando estiver disponível.');
+    if (route === 'Home' || route === 'Assets') { setActiveScreen(route); return; }
+    Alert.alert('Carteira', 'Esta tela será integrada quando estiver disponível.');
   }
   if (starting || startError) return <SafeAreaView style={styles.center}>
     {starting ? <ActivityIndicator size="large" color={colors.primary} /> : <>
@@ -119,6 +122,9 @@ export default function AppNavigator() {
       onLogin={handleLogin}
       onRegister={() => { setSessionNotice(null); setAuthScreen('register'); }}
     />;
+  }
+  if (activeScreen === 'Assets') {
+    return <AssetsScreen key={session.user.id} token={session.token} user={session.user} onSessionExpired={onSessionExpired} onNavigate={handleNavigate} />;
   }
   return <HomeScreen key={session.user.id} token={session.token} onSessionExpired={onSessionExpired} onNavigate={handleNavigate} />;
 }
