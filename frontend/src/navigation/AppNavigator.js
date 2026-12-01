@@ -56,8 +56,7 @@ export default function AppNavigator() {
   }
   async function handleRegister(details) {
     await register(details);
-    setSessionNotice({ message: 'Conta criada com sucesso. Faça login para continuar.', type: 'success' });
-    setAuthScreen('login');
+    await handleLogin(details);
   }
   const logout = useCallback(async (
     /** @type {{ token?: string | null, expired?: boolean, revoked?: boolean }} */
