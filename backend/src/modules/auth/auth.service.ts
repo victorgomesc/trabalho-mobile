@@ -18,7 +18,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new Error("E-mail já cadastrado");
+      throw new AppError("E-mail já cadastrado", 409);
     }
 
     const passwordHash = await bcrypt.hash(

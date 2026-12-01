@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { colors } from '../../theme/theme';
 
-export default function AuthInput({ label, error, password = false, ...props }) {
+const AuthInput = forwardRef(function AuthInput({ label, error, password = false, ...props }, ref) {
   const [visible, setVisible] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.inputBox, error && styles.invalid]}>
-        <TextInput {...props} accessibilityLabel={label} style={styles.input}
+        <TextInput {...props} ref={ref} accessibilityLabel={label} style={styles.input}
           placeholderTextColor={colors.textSecondary} secureTextEntry={password && !visible} />
         {password && <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
           onPress={() => setVisible(v => !v)} style={styles.toggle}>
@@ -18,7 +18,9 @@ export default function AuthInput({ label, error, password = false, ...props }) 
       {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
     </View>
   );
-}
+});
+
+export default AuthInput;
 const styles = StyleSheet.create({
   field: { gap: 7 }, label: { color: colors.text, fontSize: 14, fontWeight: '500' },
   inputBox: { flexDirection: 'row', alignItems: 'center', minHeight: 50, borderRadius: 15, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
