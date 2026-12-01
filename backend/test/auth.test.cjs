@@ -70,6 +70,14 @@ function login(body = { email: user.email, password }, headers = {}) {
   });
 }
 
+function register(body) {
+  return fetch(`${baseUrl}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 function profile(headers) {
   return fetch(`${baseUrl}/users/me`, { headers });
 }
@@ -77,6 +85,23 @@ function profile(headers) {
 function logout(headers) {
   return fetch(`${baseUrl}/auth/logout`, { method: "POST", headers });
 }
+
+test("cadastro valida os campos e retorna conflito para e-mail duplicado", async () => {
+  const duplicate = await register({
+    name: "Usuário Exemplo",
+    email: user.email,
+    password,
+  });
+  assert.equal(duplicate.status, 409);
+  assert.deepEqual(await duplicate.json(), { error: "E-mail já cadastrado" });
+
+  const invalid = await register({
+    name: "Ab",
+    email: "email-inválido",
+    password: "123",
+  });
+  assert.equal(invalid.status, 422);
+});
 
 test("credenciais incorretas retornam 401 e erro de validação retorna 422", async () => {
   for (const body of [
