@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Modal,
   View,
@@ -7,68 +7,69 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import Icon from '../common/Icon';
+import Icon from './Icon';
 import { colors, borderRadius } from '../../theme/theme';
 
-export default function AssetActionsModal({ asset, onClose, onEdit, onDelete }) {
+export default function ItemActionsModal({ item, itemLabel, onClose, onEdit, onDelete }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
+  const pending = useRef(false);
 
-  useEffect(() => {
-    setConfirmingDelete(false);
-    setDeleting(false);
-    setError('');
-  }, [asset]);
-
-  if (!asset) return null;
+  function close() {
+    if (!pending.current) onClose();
+  }
 
   async function handleConfirmDelete() {
+    if (pending.current) return;
+    pending.current = true;
     setDeleting(true);
     setError('');
     try {
-      await onDelete(asset.id);
+      await onDelete(item.id);
       onClose();
     } catch (e) {
-      setError(e?.message || 'Não foi possível excluir o ativo.');
+      pending.current = false;
       setDeleting(false);
+      setError(e?.message || 'Não foi possível concluir a exclusão.');
     }
   }
 
   return (
-    <Modal visible={Boolean(asset)} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
+    <Modal visible transparent animationType="fade" onRequestClose={close}>
+      <View style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} />
+        <View style={styles.sheet} accessibilityViewIsModal>
           <View style={styles.header}>
-            <View>
-              <Text style={styles.ticker}>{asset.ticker}</Text>
-              <Text style={styles.name}>{asset.name}</Text>
+            <View style={styles.identity}>
+              <Text style={styles.ticker}>{item.ticker}</Text>
+              <Text style={styles.name}>{item.name}</Text>
             </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Fechar"
-              onPress={onClose}
+              onPress={close}
+              disabled={deleting}
               hitSlop={8}
             >
               <Icon name="close" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
 
           {!confirmingDelete ? (
             <View style={styles.list}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  const target = asset;
                   onClose();
-                  onEdit(target);
+                  onEdit(item);
                 }}
                 style={({ pressed }) => [styles.actionRow, pressed && styles.pressed]}
               >
                 <Icon name="edit" size={18} color={colors.text} />
-                <Text style={styles.actionText}>Editar ativo</Text>
+                <Text style={styles.actionText}>Editar {itemLabel}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -76,18 +77,18 @@ export default function AssetActionsModal({ asset, onClose, onEdit, onDelete }) 
                 style={({ pressed }) => [styles.actionRow, pressed && styles.pressed]}
               >
                 <Icon name="trash" size={18} color={colors.error} />
-                <Text style={[styles.actionText, styles.dangerText]}>Excluir ativo</Text>
+                <Text style={[styles.actionText, styles.dangerText]}>Excluir {itemLabel}</Text>
               </Pressable>
             </View>
           ) : (
             <View style={styles.confirmBox}>
               <Text style={styles.confirmText}>
-                Tem certeza que deseja excluir {asset.ticker}?
+                Tem certeza que deseja excluir {item.ticker}?
               </Text>
               <View style={styles.confirmActions}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => setConfirmingDelete(false)}
+                  onPress={() => { setConfirmingDelete(false); setError(''); }}
                   disabled={deleting}
                   style={[styles.btn, styles.cancelBtn]}
                 >
@@ -108,8 +109,8 @@ export default function AssetActionsModal({ asset, onClose, onEdit, onDelete }) 
               </View>
             </View>
           )}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -137,7 +138,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingBottom: 12,
+    gap: 12,
   },
+  identity: { flex: 1 },
   ticker: {
     fontSize: 16,
     fontWeight: '800',

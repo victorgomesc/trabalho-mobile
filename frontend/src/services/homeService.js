@@ -1,14 +1,13 @@
-import { api, authConfig } from './api';
+import { api } from './api';
 import { getProfile } from './authService';
+import { getPortfolioData } from './portfolioService';
 import { adaptHome } from '../utils/homeAdapter';
 
 export async function getHomeData(token) {
-  const config = authConfig(token);
-  const [user, portfolio, positions, assets] = await Promise.all([
+  const [user, portfolio, assets] = await Promise.all([
     getProfile(token),
-    api.get('/portfolio', config),
-    api.get('/positions', config),
+    getPortfolioData(token),
     api.get('/assets'),
   ]);
-  return adaptHome(user, portfolio.data, positions.data, assets.data);
+  return adaptHome(user, portfolio.summary, portfolio.positions, assets.data);
 }

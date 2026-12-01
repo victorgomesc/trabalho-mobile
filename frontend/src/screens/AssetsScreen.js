@@ -16,7 +16,7 @@ import BottomNavigation from '../components/common/BottomNavigation';
 import Icon from '../components/common/Icon';
 import AssetCard from '../components/assets/AssetCard';
 import AssetFormModal from '../components/assets/AssetFormModal';
-import AssetActionsModal from '../components/assets/AssetActionsModal';
+import ItemActionsModal from '../components/common/ItemActionsModal';
 import useAssets from '../hooks/useAssets';
 import { colors, borderRadius } from '../theme/theme';
 
@@ -307,12 +307,16 @@ export default function AssetsScreen({
         <BottomNavigation active="Assets" onNavigate={navigate} />
       )}
 
-      <AssetActionsModal
-        asset={menuAsset}
-        onClose={() => setMenuAsset(null)}
-        onEdit={openEdit}
-        onDelete={removeAsset}
-      />
+      {menuAsset && (
+        <ItemActionsModal
+          key={menuAsset.id}
+          item={menuAsset}
+          itemLabel="ativo"
+          onClose={() => setMenuAsset(null)}
+          onEdit={openEdit}
+          onDelete={removeAsset}
+        />
+      )}
 
       <AssetFormModal
         visible={formVisible}
