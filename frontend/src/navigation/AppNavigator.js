@@ -3,7 +3,8 @@ import { ActivityIndicator, Alert, Text, Pressable, StyleSheet } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
-import { login, getProfile, logoutOnServer } from '../services/authService';
+import RegisterScreen from '../screens/RegisterScreen';
+import { login, register, getProfile, logoutOnServer } from '../services/authService';
 import { getToken, saveToken, removeToken } from '../services/tokenService';
 import { apiErrorMessage, usesCookieSession } from '../services/api';
 import { colors } from '../theme/theme';
@@ -13,6 +14,7 @@ export default function AppNavigator() {
   const [starting, setStarting] = useState(true);
   const [startError, setStartError] = useState(null);
   const [sessionNotice, setSessionNotice] = useState(null);
+  const [authScreen, setAuthScreen] = useState('login');
   const [retryLogout, setRetryLogout] = useState(null);
   const attempt = useRef(0);
   const ending = useRef(false);
@@ -52,6 +54,11 @@ export default function AppNavigator() {
     setSessionNotice(null);
     setSession(result);
   }
+  async function handleRegister(details) {
+    await register(details);
+    setSessionNotice({ message: 'Conta criada com sucesso. Faça login para continuar.', type: 'success' });
+    setAuthScreen('login');
+  }
   const logout = useCallback(async (
     /** @type {{ token?: string | null, expired?: boolean, revoked?: boolean }} */
     { token, expired = false, revoked = false } = {},
@@ -75,7 +82,7 @@ export default function AppNavigator() {
         throw new Error('Não foi possível apagar a sessão salva neste dispositivo.');
       }
       setRetryLogout(null);
-      if (expired) setSessionNotice('Sua sessão expirou. Entre novamente.');
+      if (expired) setSessionNotice({ message: 'Sua sessão expirou. Entre novamente.', type: 'error' });
     } catch (error) {
       setRetryLogout({ token, expired, revoked });
       setStartError(apiErrorMessage(error, 'Não foi possível encerrar a sessão.'));
@@ -103,7 +110,17 @@ export default function AppNavigator() {
       </>}
     </>}
   </SafeAreaView>;
-  if (!session) return <LoginScreen notice={sessionNotice} onLogin={handleLogin} onRegister={() => Alert.alert('Criar conta', 'A tela de cadastro ainda será integrada.')} />;
+  if (!session) {
+    if (authScreen === 'register') {
+      return <RegisterScreen onRegister={handleRegister} onLogin={() => setAuthScreen('login')} />;
+    }
+    return <LoginScreen
+      notice={sessionNotice?.message}
+      noticeType={sessionNotice?.type}
+      onLogin={handleLogin}
+      onRegister={() => { setSessionNotice(null); setAuthScreen('register'); }}
+    />;
+  }
   return <HomeScreen key={session.user.id} token={session.token} onSessionExpired={onSessionExpired} onNavigate={handleNavigate} />;
 }
 const styles = StyleSheet.create({

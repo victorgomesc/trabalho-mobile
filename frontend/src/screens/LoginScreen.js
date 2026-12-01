@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import LoginForm from '../components/auth/LoginForm';
 import { colors } from '../theme/theme';
 
-export default function LoginScreen({ notice, onLogin, onRegister }) {
+export default function LoginScreen({ notice, noticeType, onLogin, onRegister }) {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -14,7 +14,7 @@ export default function LoginScreen({ notice, onLogin, onRegister }) {
               <Text accessibilityRole="header" style={styles.title}>Bem-vindo de volta</Text>
               <Text style={styles.subtitle}>Entre na sua conta para acessar sua carteira.</Text>
             </View>
-            {notice && <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text>}
+            {notice && <Text accessibilityRole="alert" style={[styles.notice, noticeType === 'success' && styles.successNotice]}>{notice}</Text>}
             <LoginForm onLogin={onLogin} onRegister={onRegister} />
           </View>
           <Text style={styles.footer}>© 2026 InvestFlow</Text>
@@ -33,5 +33,6 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 25, fontWeight: '800', textAlign: 'center' },
   subtitle: { color: colors.textSecondary, fontSize: 14, textAlign: 'center' },
   notice: { color: colors.error, fontSize: 14, textAlign: 'center' },
+  successNotice: { color: colors.success },
   footer: { color: colors.textSecondary, fontSize: 12, textAlign: 'center', paddingTop: 12 },
 });

@@ -28,6 +28,23 @@ export async function login({ email, password }) {
   }
 }
 
+export async function register({ name, email, password }) {
+  try {
+    const { data } = await api.post('/auth/register', {
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (!data?.user?.id) throw new Error('Resposta de cadastro inválida.');
+    return data.user;
+  } catch (error) {
+    if (error?.response?.status === 409) {
+      throw new Error('Este e-mail já está cadastrado. Use outro e-mail ou faça login.');
+    }
+    throw new Error(apiErrorMessage(error, 'Não foi possível criar sua conta.'));
+  }
+}
+
 export async function logoutOnServer(token) {
   if (usesCookieSession || token) {
     await api.post('/auth/logout', null, authConfig(token));
